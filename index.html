@@ -28,13 +28,17 @@
   html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
     font-family:-apple-system,BlinkMacSystemFont,"SF Pro Rounded","Segoe UI",sans-serif;
     -webkit-font-smoothing:antialiased;}
-  body{padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 90px);}
+  body{padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 90px); overflow-x: hidden;}
+  
   h1{font-size:26px;font-weight:700;margin:0 0 4px;letter-spacing:-.02em;}
   .sub{color:var(--text-soft);font-size:14px;margin-bottom:18px;}
+  .header-row{display:flex;justify-content:space-between;align-items:flex-start;}
+  
   .filters{display:flex;gap:8px;margin-bottom:16px;overflow-x:auto;padding-bottom:2px;}
   .chip{padding:8px 14px;border-radius:20px;background:var(--card);border:1px solid var(--line);
     font-size:14px;color:var(--text-soft);white-space:nowrap;cursor:pointer;transition:.2s;}
   .chip.active{background:var(--green);color:#fff;border-color:var(--green);}
+  
   .project-card{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:12px;
     box-shadow:var(--shadow);cursor:pointer;position:relative;overflow:hidden;transition:.2s;}
   .project-card:active{transform:scale(.98);}
@@ -44,12 +48,14 @@
   .progress{height:6px;background:var(--line);border-radius:3px;overflow:hidden;}
   .progress > div{height:100%;border-radius:3px;transition:width .4s;}
   .meta{display:flex;justify-content:space-between;font-size:12px;color:var(--text-soft);margin-top:6px;}
+  
   .empty{text-align:center;color:var(--text-soft);padding:40px 20px;font-size:15px;}
   .fab{position:fixed;right:20px;bottom:calc(env(safe-area-inset-bottom) + 20px);
     width:58px;height:58px;border-radius:50%;background:var(--green);color:#fff;border:none;
     font-size:30px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(168,181,162,.4);
     cursor:pointer;transition:.2s;z-index:50;}
   .fab:active{transform:scale(.92);}
+  
   .overlay{position:fixed;inset:0;background:rgba(61,58,54,.35);display:none;z-index:100;
     align-items:flex-end;justify-content:center;}
   .overlay.show{display:flex;}
@@ -68,13 +74,15 @@
   .color-swatch.sel{border-color:var(--text);}
   .btn-row{display:flex;gap:10px;margin-top:20px;}
   .btn{flex:1;padding:14px;border-radius:14px;border:none;font-size:16px;font-weight:600;
-    cursor:pointer;font-family:inherit;transition:.2s;}
+    cursor:pointer;font-family:inherit;transition:.2s; text-align:center;}
   .btn:active{transform:scale(.97);}
   .btn-primary{background:var(--green);color:#fff;}
   .btn-ghost{background:var(--card);color:var(--text);border:1px solid var(--line);}
   .btn-danger{background:var(--danger);color:#fff;}
+  
   .back-btn{background:none;border:none;color:var(--text-soft);font-size:15px;padding:4px 0;
     cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:4px;margin-bottom:8px;}
+  
   .node{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:8px;
     box-shadow:var(--shadow);transition:.2s;}
   .node-row{display:flex;align-items:flex-start;gap:10px;}
@@ -97,17 +105,123 @@
     background:var(--bg);color:var(--text-soft);cursor:pointer;font-family:inherit;}
   .mini-btn:active{background:var(--line);}
   .children{padding-left:18px;margin-top:8px;border-left:2px solid var(--line);}
-  .toggle{font-size:12px;color:var(--text-soft);cursor:pointer;margin-top:6px;display:inline-block;
-    user-select:none;}
-  .note-toggle{font-size:12px;color:var(--lavender);cursor:pointer;margin-top:4px;display:inline-block;
-    user-select:none;}
+  .toggle{font-size:12px;color:var(--text-soft);cursor:pointer;margin-top:6px;display:inline-block;user-select:none;}
+  .note-toggle{font-size:12px;color:var(--lavender);cursor:pointer;margin-top:4px;display:inline-block;user-select:none;}
   .note-full{font-size:13px;color:var(--text-soft);margin-top:4px;word-break:break-word;
     background:var(--bg);padding:8px 10px;border-radius:10px;}
+
+  /* Map View Styles */
+  #map-container {
+    position: fixed; inset: 0; background: #F0EDE6; z-index: 200;
+    display: none; flex-direction: column;
+  }
+  #map-container.show { display: flex; }
+  .map-header {
+    padding: calc(env(safe-area-inset-top) + 16px) 20px 16px;
+    background: var(--bg); border-bottom: 1px solid var(--line);
+    display: flex; justify-content: space-between; align-items: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05); z-index: 10;
+  }
+  .map-header h2 { margin: 0; font-size: 20px; font-weight: 700; }
+  .map-scroll {
+    flex: 1; overflow: auto; padding: 40px;
+    display: flex; align-items: flex-start;
+    background-image: radial-gradient(var(--line) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+  
+  /* Tree layout */
+  .tree {
+    display: flex; flex-direction: row; align-items: flex-start;
+    padding-left: 20px;
+  }
+  .tree ul {
+    display: flex; flex-direction: column; justify-content: center;
+    padding-left: 40px; margin: 0; list-style: none;
+    position: relative;
+  }
+  .tree li {
+    display: flex; align-items: center;
+    padding: 12px 0; position: relative;
+  }
+  
+  /* Связующие линии */
+  .tree li::before {
+    content: ""; position: absolute; left: -40px; top: 50%;
+    width: 40px; height: 1px; background: var(--text-soft);
+  }
+  .tree li:first-child::before {
+    border-top-left-radius: 8px;
+    border-left: 1px solid var(--text-soft);
+    height: calc(50% + 1px);
+    top: 0;
+    background: transparent;
+  }
+  .tree li:first-child::after {
+    content: ""; position: absolute; left: -40px; top: 50%;
+    width: 40px; height: 1px; background: var(--text-soft);
+  }
+  .tree li:last-child::before {
+    height: calc(50% + 1px);
+    top: 0;
+    border-bottom-left-radius: 8px;
+    border-left: 1px solid var(--text-soft);
+    border-top: none;
+    background: transparent;
+  }
+  .tree li:last-child::after {
+    content: ""; position: absolute; left: -40px; bottom: calc(50% - 1px);
+    width: 40px; height: 1px; background: var(--text-soft);
+  }
+  .tree li:only-child::before, .tree li:only-child::after {
+    display: none;
+  }
+  .tree li:only-child {
+    padding-left: 40px;
+  }
+  .tree li:only-child .map-node::before {
+    content: ""; position: absolute; left: -40px; top: 50%;
+    width: 40px; height: 1px; background: var(--text-soft);
+  }
+
+  /* Карточки в дереве */
+  .map-node {
+    background: #fff; padding: 12px 16px; border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    font-size: 14px; font-weight: 500;
+    min-width: 120px; max-width: 200px;
+    text-align: center; position: relative;
+    border: 1px solid rgba(0,0,0,0.05);
+    word-break: break-word;
+  }
+  
+  .map-node.level-0 { background: #2b2b2b; color: #fff; font-weight: 700; font-size: 16px; border: none; }
+  .map-node.level-1 { background: var(--green); color: #fff; border: none; }
+  .map-node.level-2 { background: #D4B5B0; color: #3D3A36; }
+  .map-node.level-3 { background: #E4EBDD; color: #3D3A36; }
+  .map-node.level-4 { background: #f5e9d3; color: #3D3A36; }
+
+  /* Кнопка бэкапа */
+  .backup-row { display: flex; gap: 10px; margin-top: 40px; padding: 0 10px; }
+  .backup-btn { flex: 1; background: var(--card); border: 1px dashed var(--text-soft); 
+    color: var(--text-soft); padding: 10px; border-radius: 12px; font-size: 13px; font-family: inherit; cursor: pointer; }
 </style>
 </head>
 <body>
 
 <div id="app"></div>
+
+<!-- Map Overlay -->
+<div id="map-container">
+  <div class="map-header">
+    <h2>Карта проекта</h2>
+    <button class="btn btn-ghost" style="width:auto; padding:8px 16px; border-radius:20px;" onclick="closeMap()">Закрыть</button>
+  </div>
+  <div class="map-scroll">
+    <div id="map-content"></div>
+  </div>
+</div>
+
 <div class="overlay" id="overlay">
   <div class="sheet" id="sheet"></div>
 </div>
@@ -135,9 +249,8 @@ function matchesFilter(task){
   return true;
 }
 
-/* ---------- Collapse state (UI-only) ---------- */
-let collapsedTasks = new Set();  // task ids whose subtasks are collapsed
-let collapsedNotes = new Set();  // task ids whose note is collapsed
+let collapsedTasks = new Set();
+let collapsedNotes = new Set();
 
 /* ---------- Counts ---------- */
 function countTasks(node){
@@ -155,11 +268,9 @@ function projectProgress(p){
 
 /* ---------- Auto-complete parents ---------- */
 function syncParentCompletion(node){
-  // Recursively post-order: children first, then decide parent
   if(node.children && node.children.length){
     for(const c of node.children) syncParentCompletion(c);
-    const allDone = node.children.every(c => c.done);
-    node.done = allDone;
+    node.done = node.children.every(c => c.done);
   }
 }
 
@@ -195,6 +306,13 @@ function renderList(){
       </div>`;
     }
   }
+  
+  html += `<div class="backup-row">
+    <button class="backup-btn" onclick="exportData()">⬇ Экспорт (JSON)</button>
+    <button class="backup-btn" onclick="document.getElementById('import-file').click()">⬆ Импорт (JSON)</button>
+  </div>
+  <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">`;
+
   html += `<button class="fab" onclick="openProjectForm()">+</button>`;
   app.innerHTML = html;
 }
@@ -204,8 +322,12 @@ function setFilter(f){ currentFilter = f; render(); }
 function renderProject(p){
   const app = document.getElementById('app');
   let html = `<button class="back-btn" onclick="goBack()">‹ Проекты</button>
-    <h1><span class="dot" style="background:${p.color};width:12px;height:12px;border-radius:50%;display:inline-block;margin-right:8px;"></span>${esc(p.name)}</h1>`;
-  if(p.desc) html += `<div class="sub">${esc(p.desc)}</div>`;
+    <div class="header-row">
+      <h1 style="margin-bottom:0;"><span class="dot" style="background:${p.color};width:12px;height:12px;border-radius:50%;display:inline-block;margin-right:8px;"></span>${esc(p.name)}</h1>
+      <button class="mini-btn" style="font-size:20px; padding:4px 8px;" onclick="openMap()">🌳</button>
+    </div>`;
+  
+  if(p.desc) html += `<div class="sub" style="margin-top:8px;">${esc(p.desc)}</div>`;
   if(p.deadline) html += `<div class="sub">Дедлайн: ${formatDate(p.deadline)}</div>`;
 
   html += `<div class="filters">
@@ -267,6 +389,34 @@ function esc(s){return String(s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&
 function formatDate(d){ if(!d) return ''; const [y,m,day]=d.split('-'); return `${day}.${m}.${y}`; }
 function isOverdue(t){ if(!t.deadline||t.done) return false; return t.deadline < new Date().toISOString().slice(0,10); }
 function priorityLabel(p){return {high:'Высокий',mid:'Средний',low:'Низкий'}[p]||'';}
+
+/* ---------- Map View ---------- */
+function openMap() {
+  const p = state.projects.find(x=>x.id===currentProjectId);
+  if(!p) return;
+  
+  function buildTree(node, level) {
+    let cls = `level-${Math.min(level, 4)}`;
+    let html = `<div class="map-node ${cls}">${esc(node.name)}</div>`;
+    
+    if(node.children && node.children.length > 0) {
+      html += `<ul>`;
+      for(const c of node.children) {
+        html += `<li>${buildTree(c, level + 1)}</li>`;
+      }
+      html += `</ul>`;
+    }
+    return html;
+  }
+  
+  const treeHtml = `<div class="tree"><li>${buildTree(p, 0)}</li></div>`;
+  document.getElementById('map-content').innerHTML = treeHtml;
+  document.getElementById('map-container').classList.add('show');
+}
+
+function closeMap() {
+  document.getElementById('map-container').classList.remove('show');
+}
 
 /* ---------- Project CRUD ---------- */
 function openProjectForm(id){
@@ -396,7 +546,6 @@ function saveTask(projectId, taskId, parentId){
   save(); closeSheet(); render();
 }
 function addSubtask(projectId, parentId){
-  // auto-expand parent so new subtask is visible
   collapsedTasks.delete(parentId);
   openTaskForm(projectId, null, parentId);
 }
@@ -405,7 +554,6 @@ function toggleTask(taskId, projectId){
   const t = findTask(p, taskId);
   if(!t) return;
   t.done = !t.done;
-  // If marking done and has subtasks -> mark all subtasks done
   if(t.done && t.children && t.children.length){
     markAllSubtasks(t, true);
   }
@@ -439,6 +587,33 @@ function toggleNote(id){
   if(collapsedNotes.has(id)) collapsedNotes.delete(id);
   else collapsedNotes.add(id);
   render();
+}
+
+/* ---------- Backup (Export/Import) ---------- */
+function exportData() {
+  const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state));
+  const dlAnchorElem = document.createElement('a');
+  dlAnchorElem.setAttribute("href", dataStr);
+  dlAnchorElem.setAttribute("download", "tiho_backup_" + new Date().toISOString().slice(0,10) + ".json");
+  dlAnchorElem.click();
+}
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const imported = JSON.parse(e.target.result);
+      if(imported && imported.projects) {
+        if(confirm('Импорт заменит все текущие данные. Продолжить?')) {
+          state = imported;
+          save(); render();
+        }
+      } else { alert('Неверный формат файла'); }
+    } catch(err) { alert('Ошибка чтения файла'); }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
 }
 
 /* ---------- Sheet ---------- */
