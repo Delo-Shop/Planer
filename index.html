@@ -7,6 +7,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Тихо">
 <meta name="theme-color" content="#F7F3EE">
+
+<!-- Иконка для iPhone (встроенная SVG) -->
+<link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48cmVjdCB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgcng9IjI4IiBmaWxsPSIjRjdGM0VFIi8+PHBhdGggZD0iTTYwIDMwQzQwIDMwIDMwIDUwIDMwIDcwQzMwIDkwIDQwIDEwMCA2MCAxMDBDODAgMTAwIDkwIDkwIDkwIDcwQzkwIDUwIDgwIDMwIDYwIDMwWk02MCA5MEM1MCA5MCA0MCA4MCA0MCA3MEM0MCA2MCA1MCA1MCA2MCA1MEM3MCA1MCA4MCA2MCA4MCA3MEM4MCA4MCA3MCA5MCA2MCA5MFoiIGZpbGw9IiNBOEI1QTIiLz48cGF0aCBkPSJNNjAgNDBDNTAgNDAgNDAgNTAgNDAgNjBDNDAgNzAgNTAgODAgNjAgODBDNzAgODAgODAgNzAgODAgNjBDODAgNTAgNzAgNDAgNjAgNDBaIiBmaWxsPSIjRDhFMEQ1Ii8+PC9zdmc+">
+
 <title>Тихо — планировщик</title>
 <style>
   :root{
@@ -145,21 +149,18 @@
     justify-content: center; cursor: pointer; color: var(--text); }
   .map-tool-btn:active { background: var(--line); }
 
-  /* Область для скролла и перетаскивания */
   .map-scroll {
     flex: 1; overflow: hidden; position: relative; cursor: grab;
     touch-action: none;
   }
   .map-scroll:active { cursor: grabbing; }
   
-  /* Холст с деревом */
   #map-canvas {
     position: absolute; top: 0; left: 0;
     transform-origin: 0 0;
     transition: transform 0.1s ease-out;
   }
 
-  /* Стили карточек в SVG */
   .map-node { 
     position: absolute; display: flex; align-items: center; justify-content: center;
     border-radius: 14px; text-align: center; font-weight: 500; 
@@ -168,7 +169,6 @@
     background: #fff; box-sizing: border-box;
   }
   
-  /* Цвета карточек */
   .map-node.level-0 { background: #2b2b2b; color: #fff; font-weight: 700; font-size: 16px; border: none; }
   .map-node.level-1 { background: #9FB29A; color: #fff; border: none; } 
   .map-node.level-2 { background: #E2BDB9; color: #3D3A36; } 
@@ -178,7 +178,6 @@
   
   .map-node .icon { margin-right: 6px; font-size: 16px; }
 
-  /* Кнопка бэкапа */
   .backup-row { display: flex; gap: 10px; margin-top: 40px; padding: 0 10px; }
   .backup-btn { flex: 1; background: var(--card); border: 1px dashed var(--text-soft); 
     color: var(--text-soft); padding: 10px; border-radius: 12px; font-size: 13px; font-family: inherit; cursor: pointer; }
@@ -398,7 +397,6 @@ function openMap() {
 
   document.getElementById('map-container').classList.add('show');
   
-  // Небольшая задержка, чтобы контейнер успел отрисоваться (получить размеры)
   setTimeout(() => {
     renderMapTree(p);
     resetMap();
@@ -413,7 +411,6 @@ function renderMapTree(project) {
 
   let maxX = 0, maxY = 0;
 
-  // Рекурсивный расчет позиций
   function calcPos(node, x, y, level) {
     const children = node.children || [];
     let totalH = 0;
@@ -440,14 +437,11 @@ function renderMapTree(project) {
 
   calcPos(project, 40, 40, 0);
 
-  // Устанавливаем размер холста
   const canvas = document.getElementById('map-canvas');
   canvas.style.width = (maxX + 60) + 'px';
   canvas.style.height = (maxY + 60) + 'px';
 
-  // Рисуем связи и узлы
   function drawNode(node) {
-    // Рисуем детей и связи к ним
     if (node.children && node.children.length > 0) {
       node.children.forEach(child => {
         const sx = node.x + NODE_W;
@@ -456,7 +450,6 @@ function renderMapTree(project) {
         const ey = child.y;
         const midX = sx + (ex - sx) / 2;
         
-        // Красивая линия: от родителя вправо, вертикально, затем вправо к ребенку
         const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
         path.setAttribute("d", `M ${sx} ${sy} L ${midX} ${sy} L ${midX} ${ey} L ${ex} ${ey}`);
         path.setAttribute("fill", "none");
@@ -468,7 +461,6 @@ function renderMapTree(project) {
       });
     }
 
-    // Создаем DOM-элемент карточки
     const div = document.createElement('div');
     div.className = `map-node level-${Math.min(node.level, 5)}`;
     div.style.left = node.x + 'px';
@@ -488,7 +480,6 @@ function renderMapTree(project) {
   drawNode(project);
 }
 
-// Управление масштабом и панорамированием
 function updateMapTransform() {
   const canvas = document.getElementById('map-canvas');
   canvas.style.transform = `translate(${panX}px, ${panY}px) scale(${mapScale})`;
@@ -504,7 +495,6 @@ function zoomMap(delta) {
 function resetMap() {
   mapScale = 1;
   const scrollArea = document.getElementById('map-scroll');
-  // Центрируем по вертикали
   const canvas = document.getElementById('map-canvas');
   const canvasH = parseInt(canvas.style.height) || 0;
   const viewH = scrollArea.clientHeight;
@@ -517,7 +507,6 @@ function closeMap() {
   document.getElementById('map-container').classList.remove('show');
 }
 
-// Перетаскивание (Pan) для карты
 document.getElementById('map-scroll').addEventListener('touchstart', e => {
   if(e.touches.length === 1) {
     isDragging = true;
@@ -539,7 +528,6 @@ document.getElementById('map-scroll').addEventListener('touchend', () => {
   isDragging = false;
 });
 
-// Поддержка мыши (для теста на ПК)
 document.getElementById('map-scroll').addEventListener('mousedown', e => {
   isDragging = true;
   startX = e.clientX - panX;
@@ -740,14 +728,12 @@ function exportData() {
   const file = new File([dataStr], fileName, {type: 'application/json'});
 
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    // На iPhone вызываем нативное меню "Поделиться"
     navigator.share({
       files: [file],
       title: 'Резервная копия Тихо',
       text: 'Сохраните файл в Файлы или отправьте себе.'
     }).catch(err => console.log('Ошибка шаринга:', err));
   } else {
-    // Fallback для других устройств
     const url = URL.createObjectURL(file);
     const a = document.createElement('a');
     a.href = url;
