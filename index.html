@@ -82,35 +82,50 @@
   
   .back-btn{background:none;border:none;color:var(--text-soft);font-size:15px;padding:4px 0;
     cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:4px;margin-bottom:8px;}
-  
-  .node{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:8px;
-    box-shadow:var(--shadow);transition:.2s;}
-  .node-row{display:flex;align-items:flex-start;gap:10px;}
-  .check{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);flex-shrink:0;
-    cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s;margin-top:1px;}
-  .check.done{background:var(--green);border-color:var(--green);}
-  .check.done::after{content:"✓";color:#fff;font-size:14px;font-weight:700;}
-  .node-body{flex:1;min-width:0;}
-  .node-title{font-size:15px;font-weight:500;word-break:break-word;}
-  .node-title.done{text-decoration:line-through;color:var(--text-soft);}
-  .node-note{font-size:13px;color:var(--text-soft);margin-top:2px;word-break:break-word;}
-  .node-date{font-size:12px;color:var(--text-soft);margin-top:4px;display:flex;align-items:center;gap:4px;}
-  .node-date.overdue{color:var(--danger);}
-  .priority{font-size:11px;padding:2px 8px;border-radius:10px;font-weight:600;}
-  .p-high{background:#F5DAD7;color:#B86A62;}
-  .p-mid{background:#F5EBD7;color:#B89A62;}
-  .p-low{background:#E4EBDD;color:#7A8F6E;}
-  .node-actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
-  .mini-btn{font-size:12px;padding:5px 10px;border-radius:10px;border:1px solid var(--line);
-    background:var(--bg);color:var(--text-soft);cursor:pointer;font-family:inherit;}
-  .mini-btn:active{background:var(--line);}
-  .children{padding-left:18px;margin-top:8px;border-left:2px solid var(--line);}
-  .toggle{font-size:12px;color:var(--text-soft);cursor:pointer;margin-top:6px;display:inline-block;user-select:none;}
-  .note-toggle{font-size:12px;color:var(--lavender);cursor:pointer;margin-top:4px;display:inline-block;user-select:none;}
-  .note-full{font-size:13px;color:var(--text-soft);margin-top:4px;word-break:break-word;
-    background:var(--bg);padding:8px 10px;border-radius:10px;}
 
-  /* Map View Styles */
+  /* --- НОВЫЙ ДИЗАЙН ДЛЯ ДЕРЕВА (ВНУТРИ ПРИЛОЖЕНИЯ) --- */
+  .tree-container { margin-top: 10px; }
+  .tree-node-wrap { margin-bottom: 8px; }
+  
+  .node {
+    background: var(--card); border-radius: 14px; padding: 12px 14px;
+    box-shadow: var(--shadow); transition: .2s; position: relative;
+    border-left: 6px solid transparent; /* Цветная полоса */
+  }
+  /* Разные цвета полосок для разных уровней */
+  .node.level-1 { border-left-color: var(--project-color, var(--green)); }
+  .node.level-2 { border-left-color: var(--rose); }
+  .node.level-3 { border-left-color: var(--blue); }
+  .node.level-4 { border-left-color: var(--sand); }
+  .node.level-5 { border-left-color: var(--lavender); }
+
+  .node-row { display: flex; align-items: flex-start; gap: 10px; }
+  .check { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--line);
+    flex-shrink: 0; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: .2s; margin-top: 1px; }
+  .check.done { background: var(--green); border-color: var(--green); }
+  .check.done::after { content: "✓"; color: #fff; font-size: 14px; font-weight: 700; }
+  .node-body { flex: 1; min-width: 0; }
+  .node-title { font-size: 15px; font-weight: 500; word-break: break-word; }
+  .node-title.done { text-decoration: line-through; color: var(--text-soft); }
+  .node-note { font-size: 13px; color: var(--text-soft); margin-top: 2px; word-break: break-word; }
+  .node-date { font-size: 12px; color: var(--text-soft); margin-top: 4px; display: flex; align-items: center; gap: 4px; }
+  .node-date.overdue { color: var(--danger); }
+  .priority { font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
+  .p-high { background: #F5DAD7; color: #B86A62; }
+  .p-mid { background: #F5EBD7; color: #B89A62; }
+  .p-low { background: #E4EBDD; color: #7A8F6E; }
+  .node-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .mini-btn { font-size: 12px; padding: 5px 10px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--text-soft); cursor: pointer; font-family: inherit; }
+  .mini-btn:active { background: var(--line); }
+  .children { padding-left: 18px; margin-top: 8px; border-left: 2px dashed var(--line); }
+  .toggle { font-size: 12px; color: var(--text-soft); cursor: pointer; margin-top: 6px; display: inline-block; user-select: none; }
+  .note-toggle { font-size: 12px; color: var(--lavender); cursor: pointer; margin-top: 4px; display: inline-block; user-select: none; }
+  .note-full { font-size: 13px; color: var(--text-soft); margin-top: 4px; word-break: break-word;
+    background: var(--bg); padding: 8px 10px; border-radius: 10px; }
+
+  /* --- НОВАЯ КАРТА С МАСШТАБИРОВАНИЕМ --- */
   #map-container {
     position: fixed; inset: 0; background: #F0EDE6; z-index: 200;
     display: none; flex-direction: column;
@@ -121,85 +136,81 @@
     background: var(--bg); border-bottom: 1px solid var(--line);
     display: flex; justify-content: space-between; align-items: center;
     box-shadow: 0 2px 10px rgba(0,0,0,0.05); z-index: 10;
+    flex-shrink: 0;
   }
   .map-header h2 { margin: 0; font-size: 20px; font-weight: 700; }
+  
+  .map-tools { display: flex; gap: 8px; }
+  .map-tool-btn { width: 36px; height: 36px; border-radius: 50%; background: var(--card); 
+    border: 1px solid var(--line); font-size: 18px; display: flex; align-items: center; 
+    justify-content: center; cursor: pointer; color: var(--text); }
+  .map-tool-btn:active { background: var(--line); }
+
   .map-scroll {
-    flex: 1; overflow: auto; padding: 40px;
-    display: flex; align-items: flex-start;
-    background-image: radial-gradient(var(--line) 1px, transparent 1px);
-    background-size: 20px 20px;
+    flex: 1; overflow: auto; padding: 100px;
+    position: relative; -webkit-overflow-scrolling: touch;
   }
   
-  /* Tree layout */
-  .tree {
-    display: flex; flex-direction: row; align-items: flex-start;
-    padding-left: 20px;
-  }
-  .tree ul {
-    display: flex; flex-direction: column; justify-content: center;
-    padding-left: 40px; margin: 0; list-style: none;
-    position: relative;
-  }
-  .tree li {
-    display: flex; align-items: center;
-    padding: 12px 0; position: relative;
-  }
-  
-  /* Связующие линии */
-  .tree li::before {
-    content: ""; position: absolute; left: -40px; top: 50%;
-    width: 40px; height: 1px; background: var(--text-soft);
-  }
-  .tree li:first-child::before {
-    border-top-left-radius: 8px;
-    border-left: 1px solid var(--text-soft);
-    height: calc(50% + 1px);
-    top: 0;
-    background: transparent;
-  }
-  .tree li:first-child::after {
-    content: ""; position: absolute; left: -40px; top: 50%;
-    width: 40px; height: 1px; background: var(--text-soft);
-  }
-  .tree li:last-child::before {
-    height: calc(50% + 1px);
-    top: 0;
-    border-bottom-left-radius: 8px;
-    border-left: 1px solid var(--text-soft);
-    border-top: none;
-    background: transparent;
-  }
-  .tree li:last-child::after {
-    content: ""; position: absolute; left: -40px; bottom: calc(50% - 1px);
-    width: 40px; height: 1px; background: var(--text-soft);
-  }
-  .tree li:only-child::before, .tree li:only-child::after {
-    display: none;
-  }
-  .tree li:only-child {
-    padding-left: 40px;
-  }
-  .tree li:only-child .map-node::before {
-    content: ""; position: absolute; left: -40px; top: 50%;
-    width: 40px; height: 1px; background: var(--text-soft);
+  #map-transform {
+    transform-origin: 0 0;
+    transition: transform 0.1s ease-out;
+    display: inline-block;
   }
 
-  /* Карточки в дереве */
-  .map-node {
-    background: #fff; padding: 12px 16px; border-radius: 12px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-    font-size: 14px; font-weight: 500;
-    min-width: 120px; max-width: 200px;
-    text-align: center; position: relative;
-    border: 1px solid rgba(0,0,0,0.05);
-    word-break: break-word;
+  /* Четкие линии и карточки */
+  .map-tree { display: flex; flex-direction: row; align-items: flex-start; }
+  .map-tree ul {
+    display: flex; flex-direction: column; justify-content: center;
+    padding-left: 50px; margin: 0; list-style: none; position: relative;
+  }
+  .map-tree li {
+    display: flex; align-items: center; padding: 16px 0; position: relative;
   }
   
-  .map-node.level-0 { background: #2b2b2b; color: #fff; font-weight: 700; font-size: 16px; border: none; }
-  .map-node.level-1 { background: var(--green); color: #fff; border: none; }
-  .map-node.level-2 { background: #D4B5B0; color: #3D3A36; }
-  .map-node.level-3 { background: #E4EBDD; color: #3D3A36; }
-  .map-node.level-4 { background: #f5e9d3; color: #3D3A36; }
+  /* Линии соединения */
+  .map-tree li::before {
+    content: ""; position: absolute; left: -50px; top: 50%;
+    width: 50px; height: 1px; background: #C0B8B0;
+  }
+  .map-tree li:first-child::before {
+    border-top-left-radius: 12px; border-left: 1px solid #C0B8B0;
+    height: calc(50% + 1px); top: 0; background: transparent;
+  }
+  .map-tree li:first-child::after {
+    content: ""; position: absolute; left: -50px; top: 50%;
+    width: 50px; height: 1px; background: #C0B8B0;
+  }
+  .map-tree li:last-child::before {
+    height: calc(50% + 1px); top: 0; border-bottom-left-radius: 12px;
+    border-left: 1px solid #C0B8B0; border-top: none; background: transparent;
+  }
+  .map-tree li:last-child::after {
+    content: ""; position: absolute; left: -50px; bottom: calc(50% - 1px);
+    width: 50px; height: 1px; background: #C0B8B0;
+  }
+  .map-tree li:only-child::before, .map-tree li:only-child::after { display: none; }
+  .map-tree li:only-child { padding-left: 50px; }
+  .map-tree li:only-child .map-node::before {
+    content: ""; position: absolute; left: -50px; top: 50%;
+    width: 50px; height: 1px; background: #C0B8B0;
+  }
+
+  .map-node {
+    background: #fff; padding: 14px 18px; border-radius: 14px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    font-size: 15px; font-weight: 600; color: #3D3A36;
+    min-width: 140px; max-width: 220px;
+    text-align: center; position: relative;
+    border: 1px solid rgba(0,0,0,0.05); word-break: break-word;
+  }
+  
+  /* Цвета в карте (как вы просили, чтобы не сливались) */
+  .map-node.level-0 { background: #2b2b2b; color: #fff; font-weight: 700; font-size: 18px; border: none; }
+  .map-node.level-1 { background: #A8B5A2; color: #fff; border: none; } /* Задачи */
+  .map-node.level-2 { background: #D4B5B0; color: #3D3A36; } /* Подзадачи */
+  .map-node.level-3 { background: #A2B5C4; color: #fff; } /* Глубокие */
+  .map-node.level-4 { background: #D9C7A7; color: #3D3A36; }
+  .map-node.level-5 { background: #B8B0D4; color: #fff; }
 
   /* Кнопка бэкапа */
   .backup-row { display: flex; gap: 10px; margin-top: 40px; padding: 0 10px; }
@@ -214,11 +225,18 @@
 <!-- Map Overlay -->
 <div id="map-container">
   <div class="map-header">
-    <h2>Карта проекта</h2>
-    <button class="btn btn-ghost" style="width:auto; padding:8px 16px; border-radius:20px;" onclick="closeMap()">Закрыть</button>
+    <h2>Карта</h2>
+    <div class="map-tools">
+      <button class="map-tool-btn" onclick="zoomMap(0.2)">+</button>
+      <button class="map-tool-btn" onclick="zoomMap(-0.2)">−</button>
+      <button class="map-tool-btn" style="font-size:14px;" onclick="resetMap()">⟲</button>
+      <button class="map-tool-btn" style="font-size:14px; background:#E8E2DA;" onclick="closeMap()">✕</button>
+    </div>
   </div>
-  <div class="map-scroll">
-    <div id="map-content"></div>
+  <div class="map-scroll" id="map-scroll">
+    <div id="map-transform">
+      <div id="map-content"></div>
+    </div>
   </div>
 </div>
 
@@ -321,6 +339,9 @@ function setFilter(f){ currentFilter = f; render(); }
 
 function renderProject(p){
   const app = document.getElementById('app');
+  // Вставляем цвет проекта в CSS-переменную для полосок
+  document.documentElement.style.setProperty('--project-color', p.color);
+
   let html = `<button class="back-btn" onclick="goBack()">‹ Проекты</button>
     <div class="header-row">
       <h1 style="margin-bottom:0;"><span class="dot" style="background:${p.color};width:12px;height:12px;border-radius:50%;display:inline-block;margin-right:8px;"></span>${esc(p.name)}</h1>
@@ -340,13 +361,14 @@ function renderProject(p){
   if((p.children||[]).length === 0){
     html += `<div class="empty">Нет задач. Нажми +, чтобы добавить.</div>`;
   } else {
-    html += `<div id="tree">${renderChildren(children, p)}</div>`;
+    html += `<div class="tree-container">${renderChildren(children, p, 1)}</div>`;
   }
   html += `<button class="fab" onclick="openTaskForm('${p.id}', null)">+</button>`;
   app.innerHTML = html;
 }
 
-function renderChildren(children, project){
+// Рекурсивная отрисовка списка задач с цветами по уровням
+function renderChildren(children, project, level){
   let html = '';
   for(const t of children){
     const sub = (t.children||[]).filter(matchesFilter);
@@ -354,31 +376,36 @@ function renderChildren(children, project){
     const isCollapsed = collapsedTasks.has(t.id);
     const hasNote = t.note && t.note.length > 0;
     const noteCollapsed = collapsedNotes.has(t.id);
+    
+    // Ограничиваем уровень визуально до 5, чтобы не было 100 оттенков
+    const visualLevel = Math.min(level, 5);
 
-    html += `<div class="node">
-      <div class="node-row">
-        <div class="check ${t.done?'done':''}" onclick="toggleTask('${t.id}','${project.id}')"></div>
-        <div class="node-body">
-          <div class="node-title ${t.done?'done':''}">${esc(t.name)}</div>
-          ${hasNote ? `
-            <span class="note-toggle" onclick="toggleNote('${t.id}')">${noteCollapsed ? 'заметка ▸' : 'заметка ▾'}</span>
-            ${noteCollapsed ? '' : `<div class="note-full">${esc(t.note)}</div>`}
-          ` : ''}
-          <div style="display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap;">
-            ${t.priority ? `<span class="priority p-${t.priority}">${priorityLabel(t.priority)}</span>` : ''}
-            ${t.deadline ? `<span class="node-date ${isOverdue(t)?'overdue':''}">📅 ${formatDate(t.deadline)}</span>` : ''}
+    html += `<div class="tree-node-wrap">
+      <div class="node level-${visualLevel}">
+        <div class="node-row">
+          <div class="check ${t.done?'done':''}" onclick="toggleTask('${t.id}','${project.id}')"></div>
+          <div class="node-body">
+            <div class="node-title ${t.done?'done':''}">${esc(t.name)}</div>
+            ${hasNote ? `
+              <span class="note-toggle" onclick="toggleNote('${t.id}')">${noteCollapsed ? 'заметка ▸' : 'заметка ▾'}</span>
+              ${noteCollapsed ? '' : `<div class="note-full">${esc(t.note)}</div>`}
+            ` : ''}
+            <div style="display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap;">
+              ${t.priority ? `<span class="priority p-${t.priority}">${priorityLabel(t.priority)}</span>` : ''}
+              ${t.deadline ? `<span class="node-date ${isOverdue(t)?'overdue':''}">📅 ${formatDate(t.deadline)}</span>` : ''}
+            </div>
           </div>
         </div>
+        <div class="node-actions">
+          <button class="mini-btn" onclick="openTaskForm('${project.id}','${t.id}')">✎ Изменить</button>
+          <button class="mini-btn" onclick="addSubtask('${project.id}','${t.id}')">+ Подзадача</button>
+          <button class="mini-btn" onclick="deleteTask('${project.id}','${t.id}')">Удалить</button>
+        </div>
+        ${hasChildren ? `
+          <span class="toggle" onclick="toggleSubtasks('${t.id}')">${isCollapsed ? '▸ показать подзадачи ('+sub.length+')' : '▾ свернуть подзадачи'}</span>
+          ${isCollapsed ? '' : `<div class="children">${renderChildren(sub, project, level+1)}</div>`}
+        ` : ''}
       </div>
-      <div class="node-actions">
-        <button class="mini-btn" onclick="openTaskForm('${project.id}','${t.id}')">✎ Изменить</button>
-        <button class="mini-btn" onclick="addSubtask('${project.id}','${t.id}')">+ Подзадача</button>
-        <button class="mini-btn" onclick="deleteTask('${project.id}','${t.id}')">Удалить</button>
-      </div>
-      ${hasChildren ? `
-        <span class="toggle" onclick="toggleSubtasks('${t.id}')">${isCollapsed ? '▸ показать подзадачи ('+sub.length+')' : '▾ свернуть подзадачи'}</span>
-        ${isCollapsed ? '' : `<div class="children">${renderChildren(sub, project)}</div>`}
-      ` : ''}
     </div>`;
   }
   return html;
@@ -390,13 +417,15 @@ function formatDate(d){ if(!d) return ''; const [y,m,day]=d.split('-'); return `
 function isOverdue(t){ if(!t.deadline||t.done) return false; return t.deadline < new Date().toISOString().slice(0,10); }
 function priorityLabel(p){return {high:'Высокий',mid:'Средний',low:'Низкий'}[p]||'';}
 
-/* ---------- Map View ---------- */
+/* ---------- Map View (с зумом и панорамированием) ---------- */
+let mapScale = 1;
+
 function openMap() {
   const p = state.projects.find(x=>x.id===currentProjectId);
   if(!p) return;
   
   function buildTree(node, level) {
-    let cls = `level-${Math.min(level, 4)}`;
+    let cls = `level-${Math.min(level, 5)}`;
     let html = `<div class="map-node ${cls}">${esc(node.name)}</div>`;
     
     if(node.children && node.children.length > 0) {
@@ -409,9 +438,32 @@ function openMap() {
     return html;
   }
   
-  const treeHtml = `<div class="tree"><li>${buildTree(p, 0)}</li></div>`;
+  const treeHtml = `<div class="map-tree"><li style="padding-left:0;">${buildTree(p, 0)}</li></div>`;
   document.getElementById('map-content').innerHTML = treeHtml;
   document.getElementById('map-container').classList.add('show');
+  
+  // Сброс зума и позиции при открытии
+  resetMap();
+}
+
+function zoomMap(delta) {
+  mapScale += delta;
+  if(mapScale < 0.4) mapScale = 0.4;
+  if(mapScale > 2.5) mapScale = 2.5;
+  updateMapTransform();
+}
+
+function resetMap() {
+  mapScale = 1;
+  updateMapTransform();
+  const scroll = document.getElementById('map-scroll');
+  scroll.scrollLeft = 0;
+  scroll.scrollTop = 100; // Небольшой отступ сверху
+}
+
+function updateMapTransform() {
+  const el = document.getElementById('map-transform');
+  el.style.transform = `scale(${mapScale})`;
 }
 
 function closeMap() {
@@ -500,130 +552,4 @@ function openTaskForm(projectId, taskId, parentId){
     <label>Описание</label>
     <textarea id="t-desc" placeholder="Детали">${t?esc(t.desc||''):''}</textarea>
     <label>Заметка</label>
-    <textarea id="t-note" placeholder="Мысли, ссылки">${t?esc(t.note||''):''}</textarea>
-    <label>Дедлайн (необязательно)</label>
-    <input id="t-deadline" type="date" value="${t?esc(t.deadline||''):''}">
-    <label>Приоритет</label>
-    <select id="t-priority">
-      <option value="">—</option>
-      <option value="low" ${t&&t.priority==='low'?'selected':''}>Низкий</option>
-      <option value="mid" ${t&&t.priority==='mid'?'selected':''}>Средний</option>
-      <option value="high" ${t&&t.priority==='high'?'selected':''}>Высокий</option>
-    </select>
-    <div class="btn-row">
-      <button class="btn btn-ghost" onclick="closeSheet()">Отмена</button>
-      ${t?`<button class="btn btn-danger" onclick="deleteTask('${projectId}','${t.id}')">Удалить</button>`:''}
-      <button class="btn btn-primary" onclick="saveTask('${projectId}','${t?t.id:''}','${parentId||''}')">Сохранить</button>
-    </div>`;
-  document.getElementById('overlay').classList.add('show');
-}
-function saveTask(projectId, taskId, parentId){
-  const p = state.projects.find(x=>x.id===projectId);
-  const name = document.getElementById('t-name').value.trim();
-  if(!name){ alert('Введи название'); return; }
-  const data = {
-    name,
-    desc: document.getElementById('t-desc').value.trim(),
-    note: document.getElementById('t-note').value.trim(),
-    deadline: document.getElementById('t-deadline').value,
-    priority: document.getElementById('t-priority').value
-  };
-  if(taskId){
-    const t = findTask(p, taskId);
-    Object.assign(t, data);
-  } else {
-    const newTask = {id:uid(), done:false, children:[], ...data};
-    if(parentId){
-      const parent = findTask(p, parentId);
-      parent.children = parent.children||[];
-      parent.children.push(newTask);
-    } else {
-      p.children = p.children||[];
-      p.children.push(newTask);
-    }
-  }
-  syncParentCompletion(p);
-  save(); closeSheet(); render();
-}
-function addSubtask(projectId, parentId){
-  collapsedTasks.delete(parentId);
-  openTaskForm(projectId, null, parentId);
-}
-function toggleTask(taskId, projectId){
-  const p = state.projects.find(x=>x.id===projectId);
-  const t = findTask(p, taskId);
-  if(!t) return;
-  t.done = !t.done;
-  if(t.done && t.children && t.children.length){
-    markAllSubtasks(t, true);
-  }
-  syncParentCompletion(p);
-  if(navigator.vibrate) navigator.vibrate(12);
-  save(); render();
-}
-function markAllSubtasks(node, val){
-  if(!node.children) return;
-  for(const c of node.children){
-    c.done = val;
-    markAllSubtasks(c, val);
-  }
-}
-function deleteTask(projectId, taskId){
-  if(!confirm('Удалить задачу и все подзадачи?')) return;
-  const p = state.projects.find(x=>x.id===projectId);
-  const parent = findParent(p, taskId);
-  if(parent){ parent.children = parent.children.filter(c=>c.id!==taskId); }
-  syncParentCompletion(p);
-  save(); closeSheet(); render();
-}
-
-/* ---------- Collapse toggles ---------- */
-function toggleSubtasks(id){
-  if(collapsedTasks.has(id)) collapsedTasks.delete(id);
-  else collapsedTasks.add(id);
-  render();
-}
-function toggleNote(id){
-  if(collapsedNotes.has(id)) collapsedNotes.delete(id);
-  else collapsedNotes.add(id);
-  render();
-}
-
-/* ---------- Backup (Export/Import) ---------- */
-function exportData() {
-  const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state));
-  const dlAnchorElem = document.createElement('a');
-  dlAnchorElem.setAttribute("href", dataStr);
-  dlAnchorElem.setAttribute("download", "tiho_backup_" + new Date().toISOString().slice(0,10) + ".json");
-  dlAnchorElem.click();
-}
-function importData(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    try {
-      const imported = JSON.parse(e.target.result);
-      if(imported && imported.projects) {
-        if(confirm('Импорт заменит все текущие данные. Продолжить?')) {
-          state = imported;
-          save(); render();
-        }
-      } else { alert('Неверный формат файла'); }
-    } catch(err) { alert('Ошибка чтения файла'); }
-  };
-  reader.readAsText(file);
-  event.target.value = '';
-}
-
-/* ---------- Sheet ---------- */
-function closeSheet(){ document.getElementById('overlay').classList.remove('show'); }
-document.getElementById('overlay').addEventListener('click', e=>{
-  if(e.target.id==='overlay') closeSheet();
-});
-
-/* ---------- Init ---------- */
-render();
-</script>
-</body>
-</html>
+    <textarea id="t-note" placeholder="Мысли, ссылки">${t?esc(t.note||''):''}</textarea
