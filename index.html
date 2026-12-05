@@ -1,1 +1,454 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Тихо">
+<meta name="theme-color" content="#F7F3EE">
+<title>Тихо — планировщик</title>
+<style>
+  :root{
+    --bg:#F7F3EE;
+    --card:#FFFFFF;
+    --text:#3D3A36;
+    --text-soft:#8A857E;
+    --line:#EDE7DF;
+    --green:#A8B5A2;
+    --rose:#D4B5B0;
+    --lavender:#B8B0D4;
+    --blue:#A2B5C4;
+    --sand:#D9C7A7;
+    --danger:#C98B84;
+    --radius:18px;
+    --shadow:0 2px 12px rgba(61,58,54,.06);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Rounded","Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;}
+  body{padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 90px);}
+  h1{font-size:26px;font-weight:700;margin:0 0 4px;letter-spacing:-.02em;}
+  .sub{color:var(--text-soft);font-size:14px;margin-bottom:18px;}
+  .filters{display:flex;gap:8px;margin-bottom:16px;overflow-x:auto;padding-bottom:2px;}
+  .chip{padding:8px 14px;border-radius:20px;background:var(--card);border:1px solid var(--line);
+    font-size:14px;color:var(--text-soft);white-space:nowrap;cursor:pointer;transition:.2s;}
+  .chip.active{background:var(--green);color:#fff;border-color:var(--green);}
+  .project-card{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:12px;
+    box-shadow:var(--shadow);cursor:pointer;position:relative;overflow:hidden;transition:.2s;}
+  .project-card:active{transform:scale(.98);}
+  .project-card .dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:8px;vertical-align:middle;}
+  .project-card h2{font-size:17px;font-weight:600;margin:0 0 6px;display:flex;align-items:center;}
+  .project-card .desc{font-size:13px;color:var(--text-soft);margin-bottom:10px;}
+  .progress{height:6px;background:var(--line);border-radius:3px;overflow:hidden;}
+  .progress > div{height:100%;border-radius:3px;transition:width .4s;}
+  .meta{display:flex;justify-content:space-between;font-size:12px;color:var(--text-soft);margin-top:6px;}
+  .empty{text-align:center;color:var(--text-soft);padding:40px 20px;font-size:15px;}
+  .fab{position:fixed;right:20px;bottom:calc(env(safe-area-inset-bottom) + 20px);
+    width:58px;height:58px;border-radius:50%;background:var(--green);color:#fff;border:none;
+    font-size:30px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(168,181,162,.4);
+    cursor:pointer;transition:.2s;z-index:50;}
+  .fab:active{transform:scale(.92);}
+  .overlay{position:fixed;inset:0;background:rgba(61,58,54,.35);display:none;z-index:100;
+    align-items:flex-end;justify-content:center;}
+  .overlay.show{display:flex;}
+  .sheet{background:var(--bg);width:100%;max-width:560px;border-radius:24px 24px 0 0;
+    padding:20px 20px calc(env(safe-area-inset-bottom) + 20px);max-height:88vh;overflow-y:auto;
+    animation:slideUp .28s ease;}
+  @keyframes slideUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+  .sheet h3{margin:0 0 16px;font-size:20px;font-weight:700;}
+  label{display:block;font-size:13px;color:var(--text-soft);margin:12px 0 6px;font-weight:500;}
+  input,textarea,select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);
+    background:var(--card);font-size:16px;color:var(--text);font-family:inherit;outline:none;}
+  input:focus,textarea:focus,select:focus{border-color:var(--green);}
+  textarea{resize:none;min-height:60px;}
+  .colors{display:flex;gap:10px;margin-top:6px;}
+  .color-swatch{width:32px;height:32px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:.2s;}
+  .color-swatch.sel{border-color:var(--text);}
+  .btn-row{display:flex;gap:10px;margin-top:20px;}
+  .btn{flex:1;padding:14px;border-radius:14px;border:none;font-size:16px;font-weight:600;
+    cursor:pointer;font-family:inherit;transition:.2s;}
+  .btn:active{transform:scale(.97);}
+  .btn-primary{background:var(--green);color:#fff;}
+  .btn-ghost{background:var(--card);color:var(--text);border:1px solid var(--line);}
+  .btn-danger{background:var(--danger);color:#fff;}
+  .back-btn{background:none;border:none;color:var(--text-soft);font-size:15px;padding:4px 0;
+    cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:4px;margin-bottom:8px;}
+  .node{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:8px;
+    box-shadow:var(--shadow);transition:.2s;}
+  .node-row{display:flex;align-items:flex-start;gap:10px;}
+  .check{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);flex-shrink:0;
+    cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s;margin-top:1px;}
+  .check.done{background:var(--green);border-color:var(--green);}
+  .check.done::after{content:"✓";color:#fff;font-size:14px;font-weight:700;}
+  .node-body{flex:1;min-width:0;}
+  .node-title{font-size:15px;font-weight:500;word-break:break-word;}
+  .node-title.done{text-decoration:line-through;color:var(--text-soft);}
+  .node-note{font-size:13px;color:var(--text-soft);margin-top:2px;word-break:break-word;}
+  .node-date{font-size:12px;color:var(--text-soft);margin-top:4px;display:flex;align-items:center;gap:4px;}
+  .node-date.overdue{color:var(--danger);}
+  .priority{font-size:11px;padding:2px 8px;border-radius:10px;font-weight:600;}
+  .p-high{background:#F5DAD7;color:#B86A62;}
+  .p-mid{background:#F5EBD7;color:#B89A62;}
+  .p-low{background:#E4EBDD;color:#7A8F6E;}
+  .node-actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
+  .mini-btn{font-size:12px;padding:5px 10px;border-radius:10px;border:1px solid var(--line);
+    background:var(--bg);color:var(--text-soft);cursor:pointer;font-family:inherit;}
+  .mini-btn:active{background:var(--line);}
+  .children{padding-left:18px;margin-top:8px;border-left:2px solid var(--line);}
+  .toggle{font-size:12px;color:var(--text-soft);cursor:pointer;margin-top:6px;display:inline-block;
+    user-select:none;}
+  .note-toggle{font-size:12px;color:var(--lavender);cursor:pointer;margin-top:4px;display:inline-block;
+    user-select:none;}
+  .note-full{font-size:13px;color:var(--text-soft);margin-top:4px;word-break:break-word;
+    background:var(--bg);padding:8px 10px;border-radius:10px;}
+</style>
+</head>
+<body>
 
+<div id="app"></div>
+<div class="overlay" id="overlay">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<script>
+/* ---------- Storage ---------- */
+const STORE_KEY = 'tiho_planner_v1';
+let state = load();
+function load(){
+  try{ const raw = localStorage.getItem(STORE_KEY); if(raw) return JSON.parse(raw); }catch(e){}
+  return {projects:[]};
+}
+function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+/* ---------- Navigation / Filters ---------- */
+let currentProjectId = null;
+let currentFilter = 'all';
+function matchesFilter(task){
+  if(currentFilter === 'all') return true;
+  if(!task.deadline) return false;
+  const today = new Date().toISOString().slice(0,10);
+  if(currentFilter === 'today') return task.deadline === today;
+  if(currentFilter === 'overdue') return task.deadline < today && !task.done;
+  return true;
+}
+
+/* ---------- Collapse state (UI-only) ---------- */
+let collapsedTasks = new Set();  // task ids whose subtasks are collapsed
+let collapsedNotes = new Set();  // task ids whose note is collapsed
+
+/* ---------- Counts ---------- */
+function countTasks(node){
+  let total = 0, done = 0;
+  for(const c of (node.children||[])){
+    total++; if(c.done) done++;
+    const sub = countTasks(c); total += sub.total; done += sub.done;
+  }
+  return {total, done};
+}
+function projectProgress(p){
+  const {total, done} = countTasks(p);
+  return {total, done, pct: total ? Math.round(done/total*100) : 0};
+}
+
+/* ---------- Auto-complete parents ---------- */
+function syncParentCompletion(node){
+  // Recursively post-order: children first, then decide parent
+  if(node.children && node.children.length){
+    for(const c of node.children) syncParentCompletion(c);
+    const allDone = node.children.every(c => c.done);
+    node.done = allDone;
+  }
+}
+
+/* ---------- Render ---------- */
+function render(){
+  if(currentProjectId){
+    const p = state.projects.find(x=>x.id===currentProjectId);
+    if(p){ renderProject(p); return; }
+    currentProjectId = null;
+  }
+  renderList();
+}
+
+function renderList(){
+  const app = document.getElementById('app');
+  let html = `<h1>Тихо</h1><div class="sub">Твой спокойный планировщик</div>`;
+  html += `<div class="filters">
+    <div class="chip ${currentFilter==='all'?'active':''}" onclick="setFilter('all')">Все</div>
+    <div class="chip ${currentFilter==='today'?'active':''}" onclick="setFilter('today')">Сегодня</div>
+    <div class="chip ${currentFilter==='overdue'?'active':''}" onclick="setFilter('overdue')">Просроченные</div>
+  </div>`;
+
+  if(state.projects.length === 0){
+    html += `<div class="empty">Пока пусто.<br>Нажми +, чтобы создать первый проект 🍃</div>`;
+  } else {
+    for(const p of state.projects){
+      const {total, done, pct} = projectProgress(p);
+      html += `<div class="project-card" onclick="openProject('${p.id}')">
+        <h2><span class="dot" style="background:${p.color}"></span>${esc(p.name)}</h2>
+        ${p.desc ? `<div class="desc">${esc(p.desc)}</div>` : ''}
+        <div class="progress"><div style="width:${pct}%;background:${p.color}"></div></div>
+        <div class="meta"><span>${done}/${total} задач</span><span>${pct}%</span></div>
+      </div>`;
+    }
+  }
+  html += `<button class="fab" onclick="openProjectForm()">+</button>`;
+  app.innerHTML = html;
+}
+
+function setFilter(f){ currentFilter = f; render(); }
+
+function renderProject(p){
+  const app = document.getElementById('app');
+  let html = `<button class="back-btn" onclick="goBack()">‹ Проекты</button>
+    <h1><span class="dot" style="background:${p.color};width:12px;height:12px;border-radius:50%;display:inline-block;margin-right:8px;"></span>${esc(p.name)}</h1>`;
+  if(p.desc) html += `<div class="sub">${esc(p.desc)}</div>`;
+  if(p.deadline) html += `<div class="sub">Дедлайн: ${formatDate(p.deadline)}</div>`;
+
+  html += `<div class="filters">
+    <div class="chip ${currentFilter==='all'?'active':''}" onclick="setFilter('all')">Все</div>
+    <div class="chip ${currentFilter==='today'?'active':''}" onclick="setFilter('today')">Сегодня</div>
+    <div class="chip ${currentFilter==='overdue'?'active':''}" onclick="setFilter('overdue')">Просроченные</div>
+  </div>`;
+
+  const children = (p.children||[]).filter(matchesFilter);
+  if((p.children||[]).length === 0){
+    html += `<div class="empty">Нет задач. Нажми +, чтобы добавить.</div>`;
+  } else {
+    html += `<div id="tree">${renderChildren(children, p)}</div>`;
+  }
+  html += `<button class="fab" onclick="openTaskForm('${p.id}', null)">+</button>`;
+  app.innerHTML = html;
+}
+
+function renderChildren(children, project){
+  let html = '';
+  for(const t of children){
+    const sub = (t.children||[]).filter(matchesFilter);
+    const hasChildren = (t.children||[]).length > 0;
+    const isCollapsed = collapsedTasks.has(t.id);
+    const hasNote = t.note && t.note.length > 0;
+    const noteCollapsed = collapsedNotes.has(t.id);
+
+    html += `<div class="node">
+      <div class="node-row">
+        <div class="check ${t.done?'done':''}" onclick="toggleTask('${t.id}','${project.id}')"></div>
+        <div class="node-body">
+          <div class="node-title ${t.done?'done':''}">${esc(t.name)}</div>
+          ${hasNote ? `
+            <span class="note-toggle" onclick="toggleNote('${t.id}')">${noteCollapsed ? 'заметка ▸' : 'заметка ▾'}</span>
+            ${noteCollapsed ? '' : `<div class="note-full">${esc(t.note)}</div>`}
+          ` : ''}
+          <div style="display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap;">
+            ${t.priority ? `<span class="priority p-${t.priority}">${priorityLabel(t.priority)}</span>` : ''}
+            ${t.deadline ? `<span class="node-date ${isOverdue(t)?'overdue':''}">📅 ${formatDate(t.deadline)}</span>` : ''}
+          </div>
+        </div>
+      </div>
+      <div class="node-actions">
+        <button class="mini-btn" onclick="openTaskForm('${project.id}','${t.id}')">✎ Изменить</button>
+        <button class="mini-btn" onclick="addSubtask('${project.id}','${t.id}')">+ Подзадача</button>
+        <button class="mini-btn" onclick="deleteTask('${project.id}','${t.id}')">Удалить</button>
+      </div>
+      ${hasChildren ? `
+        <span class="toggle" onclick="toggleSubtasks('${t.id}')">${isCollapsed ? '▸ показать подзадачи ('+sub.length+')' : '▾ свернуть подзадачи'}</span>
+        ${isCollapsed ? '' : `<div class="children">${renderChildren(sub, project)}</div>`}
+      ` : ''}
+    </div>`;
+  }
+  return html;
+}
+
+/* ---------- Helpers ---------- */
+function esc(s){return String(s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function formatDate(d){ if(!d) return ''; const [y,m,day]=d.split('-'); return `${day}.${m}.${y}`; }
+function isOverdue(t){ if(!t.deadline||t.done) return false; return t.deadline < new Date().toISOString().slice(0,10); }
+function priorityLabel(p){return {high:'Высокий',mid:'Средний',low:'Низкий'}[p]||'';}
+
+/* ---------- Project CRUD ---------- */
+function openProjectForm(id){
+  const p = id ? state.projects.find(x=>x.id===id) : null;
+  const colors = ['#A8B5A2','#D4B5B0','#B8B0D4','#A2B5C4','#D9C7A7'];
+  const sel = p ? p.color : colors[0];
+  document.getElementById('sheet').innerHTML = `
+    <h3>${p?'Редактировать проект':'Новый проект'}</h3>
+    <label>Название</label>
+    <input id="f-name" value="${p?esc(p.name):''}" placeholder="Например, Сайт-портфолио">
+    <label>Описание</label>
+    <textarea id="f-desc" placeholder="Коротко о проекте">${p?esc(p.desc||''):''}</textarea>
+    <label>Дедлайн (необязательно)</label>
+    <input id="f-deadline" type="date" value="${p?esc(p.deadline||''):''}">
+    <label>Цвет</label>
+    <div class="colors" id="colors">
+      ${colors.map(c=>`<div class="color-swatch ${c===sel?'sel':''}" style="background:${c}" data-c="${c}" onclick="pickColor(this)"></div>`).join('')}
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="closeSheet()">Отмена</button>
+      ${p?`<button class="btn btn-danger" onclick="deleteProject('${p.id}')">Удалить</button>`:''}
+      <button class="btn btn-primary" onclick="saveProject('${p?p.id:''}')">Сохранить</button>
+    </div>`;
+  window._pickedColor = sel;
+  document.getElementById('overlay').classList.add('show');
+}
+function pickColor(el){
+  document.querySelectorAll('.color-swatch').forEach(s=>s.classList.remove('sel'));
+  el.classList.add('sel'); window._pickedColor = el.dataset.c;
+}
+function saveProject(id){
+  const name = document.getElementById('f-name').value.trim();
+  if(!name){ alert('Введи название'); return; }
+  const desc = document.getElementById('f-desc').value.trim();
+  const deadline = document.getElementById('f-deadline').value;
+  const color = window._pickedColor || '#A8B5A2';
+  if(id){
+    const p = state.projects.find(x=>x.id===id);
+    Object.assign(p, {name, desc, deadline, color});
+  } else {
+    state.projects.push({id:uid(), name, desc, deadline, color, children:[]});
+  }
+  save(); closeSheet(); render();
+}
+function deleteProject(id){
+  if(!confirm('Удалить проект со всеми задачами?')) return;
+  state.projects = state.projects.filter(p=>p.id!==id);
+  save(); closeSheet(); currentProjectId=null; render();
+}
+function openProject(id){ currentProjectId = id; render(); }
+function goBack(){ currentProjectId = null; render(); }
+
+/* ---------- Task CRUD ---------- */
+function findTask(project, id){
+  function rec(node){
+    for(const c of (node.children||[])){
+      if(c.id===id) return c;
+      const r = rec(c); if(r) return r;
+    }
+    return null;
+  }
+  return rec(project);
+}
+function findParent(project, id){
+  function rec(node){
+    for(const c of (node.children||[])){
+      if(c.id===id) return node;
+      const r = rec(c); if(r) return r;
+    }
+    return null;
+  }
+  return rec(project);
+}
+function openTaskForm(projectId, taskId, parentId){
+  const p = state.projects.find(x=>x.id===projectId);
+  const t = taskId ? findTask(p, taskId) : null;
+  document.getElementById('sheet').innerHTML = `
+    <h3>${t?'Редактировать задачу':'Новая задача'}</h3>
+    <label>Название</label>
+    <input id="t-name" value="${t?esc(t.name):''}" placeholder="Что нужно сделать">
+    <label>Описание</label>
+    <textarea id="t-desc" placeholder="Детали">${t?esc(t.desc||''):''}</textarea>
+    <label>Заметка</label>
+    <textarea id="t-note" placeholder="Мысли, ссылки">${t?esc(t.note||''):''}</textarea>
+    <label>Дедлайн (необязательно)</label>
+    <input id="t-deadline" type="date" value="${t?esc(t.deadline||''):''}">
+    <label>Приоритет</label>
+    <select id="t-priority">
+      <option value="">—</option>
+      <option value="low" ${t&&t.priority==='low'?'selected':''}>Низкий</option>
+      <option value="mid" ${t&&t.priority==='mid'?'selected':''}>Средний</option>
+      <option value="high" ${t&&t.priority==='high'?'selected':''}>Высокий</option>
+    </select>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="closeSheet()">Отмена</button>
+      ${t?`<button class="btn btn-danger" onclick="deleteTask('${projectId}','${t.id}')">Удалить</button>`:''}
+      <button class="btn btn-primary" onclick="saveTask('${projectId}','${t?t.id:''}','${parentId||''}')">Сохранить</button>
+    </div>`;
+  document.getElementById('overlay').classList.add('show');
+}
+function saveTask(projectId, taskId, parentId){
+  const p = state.projects.find(x=>x.id===projectId);
+  const name = document.getElementById('t-name').value.trim();
+  if(!name){ alert('Введи название'); return; }
+  const data = {
+    name,
+    desc: document.getElementById('t-desc').value.trim(),
+    note: document.getElementById('t-note').value.trim(),
+    deadline: document.getElementById('t-deadline').value,
+    priority: document.getElementById('t-priority').value
+  };
+  if(taskId){
+    const t = findTask(p, taskId);
+    Object.assign(t, data);
+  } else {
+    const newTask = {id:uid(), done:false, children:[], ...data};
+    if(parentId){
+      const parent = findTask(p, parentId);
+      parent.children = parent.children||[];
+      parent.children.push(newTask);
+    } else {
+      p.children = p.children||[];
+      p.children.push(newTask);
+    }
+  }
+  syncParentCompletion(p);
+  save(); closeSheet(); render();
+}
+function addSubtask(projectId, parentId){
+  // auto-expand parent so new subtask is visible
+  collapsedTasks.delete(parentId);
+  openTaskForm(projectId, null, parentId);
+}
+function toggleTask(taskId, projectId){
+  const p = state.projects.find(x=>x.id===projectId);
+  const t = findTask(p, taskId);
+  if(!t) return;
+  t.done = !t.done;
+  // If marking done and has subtasks -> mark all subtasks done
+  if(t.done && t.children && t.children.length){
+    markAllSubtasks(t, true);
+  }
+  syncParentCompletion(p);
+  if(navigator.vibrate) navigator.vibrate(12);
+  save(); render();
+}
+function markAllSubtasks(node, val){
+  if(!node.children) return;
+  for(const c of node.children){
+    c.done = val;
+    markAllSubtasks(c, val);
+  }
+}
+function deleteTask(projectId, taskId){
+  if(!confirm('Удалить задачу и все подзадачи?')) return;
+  const p = state.projects.find(x=>x.id===projectId);
+  const parent = findParent(p, taskId);
+  if(parent){ parent.children = parent.children.filter(c=>c.id!==taskId); }
+  syncParentCompletion(p);
+  save(); closeSheet(); render();
+}
+
+/* ---------- Collapse toggles ---------- */
+function toggleSubtasks(id){
+  if(collapsedTasks.has(id)) collapsedTasks.delete(id);
+  else collapsedTasks.add(id);
+  render();
+}
+function toggleNote(id){
+  if(collapsedNotes.has(id)) collapsedNotes.delete(id);
+  else collapsedNotes.add(id);
+  render();
+}
+
+/* ---------- Sheet ---------- */
+function closeSheet(){ document.getElementById('overlay').classList.remove('show'); }
+document.getElementById('overlay').addEventListener('click', e=>{
+  if(e.target.id==='overlay') closeSheet();
+});
+
+/* ---------- Init ---------- */
+render();
+</script>
+</body>
+</html>
