@@ -83,16 +83,15 @@
   .back-btn{background:none;border:none;color:var(--text-soft);font-size:15px;padding:4px 0;
     cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:4px;margin-bottom:8px;}
 
-  /* --- НОВЫЙ ДИЗАЙН ДЛЯ ДЕРЕВА (ВНУТРИ ПРИЛОЖЕНИЯ) --- */
+  /* --- СПИСОК ЗАДАЧ (ЦВЕТА ПО УРОВНЯМ) --- */
   .tree-container { margin-top: 10px; }
   .tree-node-wrap { margin-bottom: 8px; }
   
   .node {
     background: var(--card); border-radius: 14px; padding: 12px 14px;
     box-shadow: var(--shadow); transition: .2s; position: relative;
-    border-left: 6px solid transparent; /* Цветная полоса */
+    border-left: 6px solid transparent;
   }
-  /* Разные цвета полосок для разных уровней */
   .node.level-1 { border-left-color: var(--project-color, var(--green)); }
   .node.level-2 { border-left-color: var(--rose); }
   .node.level-3 { border-left-color: var(--blue); }
@@ -125,7 +124,7 @@
   .note-full { font-size: 13px; color: var(--text-soft); margin-top: 4px; word-break: break-word;
     background: var(--bg); padding: 8px 10px; border-radius: 10px; }
 
-  /* --- НОВАЯ КАРТА С МАСШТАБИРОВАНИЕМ --- */
+  /* --- КАРТА (ДЕРЕВО) --- */
   #map-container {
     position: fixed; inset: 0; background: #F0EDE6; z-index: 200;
     display: none; flex-direction: column;
@@ -135,8 +134,7 @@
     padding: calc(env(safe-area-inset-top) + 16px) 20px 16px;
     background: var(--bg); border-bottom: 1px solid var(--line);
     display: flex; justify-content: space-between; align-items: center;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.05); z-index: 10;
-    flex-shrink: 0;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05); z-index: 10; flex-shrink: 0;
   }
   .map-header h2 { margin: 0; font-size: 20px; font-weight: 700; }
   
@@ -157,7 +155,6 @@
     display: inline-block;
   }
 
-  /* Четкие линии и карточки */
   .map-tree { display: flex; flex-direction: row; align-items: flex-start; }
   .map-tree ul {
     display: flex; flex-direction: column; justify-content: center;
@@ -167,7 +164,6 @@
     display: flex; align-items: center; padding: 16px 0; position: relative;
   }
   
-  /* Линии соединения */
   .map-tree li::before {
     content: ""; position: absolute; left: -50px; top: 50%;
     width: 50px; height: 1px; background: #C0B8B0;
@@ -204,15 +200,13 @@
     border: 1px solid rgba(0,0,0,0.05); word-break: break-word;
   }
   
-  /* Цвета в карте (как вы просили, чтобы не сливались) */
   .map-node.level-0 { background: #2b2b2b; color: #fff; font-weight: 700; font-size: 18px; border: none; }
-  .map-node.level-1 { background: #A8B5A2; color: #fff; border: none; } /* Задачи */
-  .map-node.level-2 { background: #D4B5B0; color: #3D3A36; } /* Подзадачи */
-  .map-node.level-3 { background: #A2B5C4; color: #fff; } /* Глубокие */
+  .map-node.level-1 { background: #A8B5A2; color: #fff; border: none; }
+  .map-node.level-2 { background: #D4B5B0; color: #3D3A36; }
+  .map-node.level-3 { background: #A2B5C4; color: #fff; }
   .map-node.level-4 { background: #D9C7A7; color: #3D3A36; }
   .map-node.level-5 { background: #B8B0D4; color: #fff; }
 
-  /* Кнопка бэкапа */
   .backup-row { display: flex; gap: 10px; margin-top: 40px; padding: 0 10px; }
   .backup-btn { flex: 1; background: var(--card); border: 1px dashed var(--text-soft); 
     color: var(--text-soft); padding: 10px; border-radius: 12px; font-size: 13px; font-family: inherit; cursor: pointer; }
@@ -339,7 +333,6 @@ function setFilter(f){ currentFilter = f; render(); }
 
 function renderProject(p){
   const app = document.getElementById('app');
-  // Вставляем цвет проекта в CSS-переменную для полосок
   document.documentElement.style.setProperty('--project-color', p.color);
 
   let html = `<button class="back-btn" onclick="goBack()">‹ Проекты</button>
@@ -367,7 +360,6 @@ function renderProject(p){
   app.innerHTML = html;
 }
 
-// Рекурсивная отрисовка списка задач с цветами по уровням
 function renderChildren(children, project, level){
   let html = '';
   for(const t of children){
@@ -376,8 +368,6 @@ function renderChildren(children, project, level){
     const isCollapsed = collapsedTasks.has(t.id);
     const hasNote = t.note && t.note.length > 0;
     const noteCollapsed = collapsedNotes.has(t.id);
-    
-    // Ограничиваем уровень визуально до 5, чтобы не было 100 оттенков
     const visualLevel = Math.min(level, 5);
 
     html += `<div class="tree-node-wrap">
@@ -417,7 +407,7 @@ function formatDate(d){ if(!d) return ''; const [y,m,day]=d.split('-'); return `
 function isOverdue(t){ if(!t.deadline||t.done) return false; return t.deadline < new Date().toISOString().slice(0,10); }
 function priorityLabel(p){return {high:'Высокий',mid:'Средний',low:'Низкий'}[p]||'';}
 
-/* ---------- Map View (с зумом и панорамированием) ---------- */
+/* ---------- Map View ---------- */
 let mapScale = 1;
 
 function openMap() {
@@ -441,8 +431,6 @@ function openMap() {
   const treeHtml = `<div class="map-tree"><li style="padding-left:0;">${buildTree(p, 0)}</li></div>`;
   document.getElementById('map-content').innerHTML = treeHtml;
   document.getElementById('map-container').classList.add('show');
-  
-  // Сброс зума и позиции при открытии
   resetMap();
 }
 
@@ -458,12 +446,11 @@ function resetMap() {
   updateMapTransform();
   const scroll = document.getElementById('map-scroll');
   scroll.scrollLeft = 0;
-  scroll.scrollTop = 100; // Небольшой отступ сверху
+  scroll.scrollTop = 100;
 }
 
 function updateMapTransform() {
-  const el = document.getElementById('map-transform');
-  el.style.transform = `scale(${mapScale})`;
+  document.getElementById('map-transform').style.transform = `scale(${mapScale})`;
 }
 
 function closeMap() {
@@ -542,6 +529,7 @@ function findParent(project, id){
   }
   return rec(project);
 }
+
 function openTaskForm(projectId, taskId, parentId){
   const p = state.projects.find(x=>x.id===projectId);
   const t = taskId ? findTask(p, taskId) : null;
@@ -552,4 +540,135 @@ function openTaskForm(projectId, taskId, parentId){
     <label>Описание</label>
     <textarea id="t-desc" placeholder="Детали">${t?esc(t.desc||''):''}</textarea>
     <label>Заметка</label>
-    <textarea id="t-note" placeholder="Мысли, ссылки">${t?esc(t.note||''):''}</textarea
+    <textarea id="t-note" placeholder="Мысли, ссылки">${t?esc(t.note||''):''}</textarea>
+    <label>Дедлайн (необязательно)</label>
+    <input id="t-deadline" type="date" value="${t?esc(t.deadline||''):''}">
+    <label>Приоритет</label>
+    <select id="t-priority">
+      <option value="">—</option>
+      <option value="low" ${t&&t.priority==='low'?'selected':''}>Низкий</option>
+      <option value="mid" ${t&&t.priority==='mid'?'selected':''}>Средний</option>
+      <option value="high" ${t&&t.priority==='high'?'selected':''}>Высокий</option>
+    </select>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="closeSheet()">Отмена</button>
+      ${t?`<button class="btn btn-danger" onclick="deleteTask('${projectId}','${t.id}')">Удалить</button>`:''}
+      <button class="btn btn-primary" onclick="saveTask('${projectId}','${t?t.id:''}','${parentId||''}')">Сохранить</button>
+    </div>`;
+  document.getElementById('overlay').classList.add('show');
+}
+
+function saveTask(projectId, taskId, parentId){
+  const p = state.projects.find(x=>x.id===projectId);
+  const name = document.getElementById('t-name').value.trim();
+  if(!name){ alert('Введи название'); return; }
+  const data = {
+    name,
+    desc: document.getElementById('t-desc').value.trim(),
+    note: document.getElementById('t-note').value.trim(),
+    deadline: document.getElementById('t-deadline').value,
+    priority: document.getElementById('t-priority').value
+  };
+  if(taskId){
+    const t = findTask(p, taskId);
+    Object.assign(t, data);
+  } else {
+    const newTask = {id:uid(), done:false, children:[], ...data};
+    if(parentId){
+      const parent = findTask(p, parentId);
+      parent.children = parent.children||[];
+      parent.children.push(newTask);
+    } else {
+      p.children = p.children||[];
+      p.children.push(newTask);
+    }
+  }
+  syncParentCompletion(p);
+  save(); closeSheet(); render();
+}
+
+function addSubtask(projectId, parentId){
+  collapsedTasks.delete(parentId);
+  openTaskForm(projectId, null, parentId);
+}
+
+function toggleTask(taskId, projectId){
+  const p = state.projects.find(x=>x.id===projectId);
+  const t = findTask(p, taskId);
+  if(!t) return;
+  t.done = !t.done;
+  if(t.done && t.children && t.children.length){
+    markAllSubtasks(t, true);
+  }
+  syncParentCompletion(p);
+  if(navigator.vibrate) navigator.vibrate(12);
+  save(); render();
+}
+
+function markAllSubtasks(node, val){
+  if(!node.children) return;
+  for(const c of node.children){
+    c.done = val;
+    markAllSubtasks(c, val);
+  }
+}
+
+function deleteTask(projectId, taskId){
+  if(!confirm('Удалить задачу и все подзадачи?')) return;
+  const p = state.projects.find(x=>x.id===projectId);
+  const parent = findParent(p, taskId);
+  if(parent){ parent.children = parent.children.filter(c=>c.id!==taskId); }
+  syncParentCompletion(p);
+  save(); closeSheet(); render();
+}
+
+/* ---------- Collapse toggles ---------- */
+function toggleSubtasks(id){
+  if(collapsedTasks.has(id)) collapsedTasks.delete(id);
+  else collapsedTasks.add(id);
+  render();
+}
+function toggleNote(id){
+  if(collapsedNotes.has(id)) collapsedNotes.delete(id);
+  else collapsedNotes.add(id);
+  render();
+}
+
+/* ---------- Backup ---------- */
+function exportData() {
+  const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state));
+  const dlAnchorElem = document.createElement('a');
+  dlAnchorElem.setAttribute("href", dataStr);
+  dlAnchorElem.setAttribute("download", "tiho_backup_" + new Date().toISOString().slice(0,10) + ".json");
+  dlAnchorElem.click();
+}
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const imported = JSON.parse(e.target.result);
+      if(imported && imported.projects) {
+        if(confirm('Импорт заменит все текущие данные. Продолжить?')) {
+          state = imported;
+          save(); render();
+        }
+      } else { alert('Неверный формат файла'); }
+    } catch(err) { alert('Ошибка чтения файла'); }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+/* ---------- Sheet ---------- */
+function closeSheet(){ document.getElementById('overlay').classList.remove('show'); }
+document.getElementById('overlay').addEventListener('click', e=>{
+  if(e.target.id==='overlay') closeSheet();
+});
+
+/* ---------- Init ---------- */
+render();
+</script>
+</body>
+</html>
