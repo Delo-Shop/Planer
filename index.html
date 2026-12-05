@@ -124,12 +124,13 @@
   .note-full { font-size: 13px; color: var(--text-soft); margin-top: 4px; word-break: break-word;
     background: var(--bg); padding: 8px 10px; border-radius: 10px; }
 
-  /* --- КАРТА (ДЕРЕВО) --- */
+  /* --- КАРТА С SVG --- */
   #map-container {
-    position: fixed; inset: 0; background: #F0EDE6; z-index: 200;
+    position: fixed; inset: 0; background: #F8F5F0; z-index: 200;
     display: none; flex-direction: column;
   }
   #map-container.show { display: flex; }
+  
   .map-header {
     padding: calc(env(safe-area-inset-top) + 16px) 20px 16px;
     background: var(--bg); border-bottom: 1px solid var(--line);
@@ -144,69 +145,40 @@
     justify-content: center; cursor: pointer; color: var(--text); }
   .map-tool-btn:active { background: var(--line); }
 
+  /* Область для скролла и перетаскивания */
   .map-scroll {
-    flex: 1; overflow: auto; padding: 100px;
-    position: relative; -webkit-overflow-scrolling: touch;
+    flex: 1; overflow: hidden; position: relative; cursor: grab;
+    touch-action: none;
   }
+  .map-scroll:active { cursor: grabbing; }
   
-  #map-transform {
+  /* Холст с деревом */
+  #map-canvas {
+    position: absolute; top: 0; left: 0;
     transform-origin: 0 0;
     transition: transform 0.1s ease-out;
-    display: inline-block;
   }
 
-  .map-tree { display: flex; flex-direction: row; align-items: flex-start; }
-  .map-tree ul {
-    display: flex; flex-direction: column; justify-content: center;
-    padding-left: 50px; margin: 0; list-style: none; position: relative;
-  }
-  .map-tree li {
-    display: flex; align-items: center; padding: 16px 0; position: relative;
+  /* Стили карточек в SVG */
+  .map-node { 
+    position: absolute; display: flex; align-items: center; justify-content: center;
+    border-radius: 14px; text-align: center; font-weight: 500; 
+    box-shadow: 0 4px 10px rgba(0,0,0,0.06); border: 1px solid rgba(0,0,0,0.04);
+    color: #3D3A36; font-size: 14px; padding: 10px; word-break: break-word;
+    background: #fff; box-sizing: border-box;
   }
   
-  .map-tree li::before {
-    content: ""; position: absolute; left: -50px; top: 50%;
-    width: 50px; height: 1px; background: #C0B8B0;
-  }
-  .map-tree li:first-child::before {
-    border-top-left-radius: 12px; border-left: 1px solid #C0B8B0;
-    height: calc(50% + 1px); top: 0; background: transparent;
-  }
-  .map-tree li:first-child::after {
-    content: ""; position: absolute; left: -50px; top: 50%;
-    width: 50px; height: 1px; background: #C0B8B0;
-  }
-  .map-tree li:last-child::before {
-    height: calc(50% + 1px); top: 0; border-bottom-left-radius: 12px;
-    border-left: 1px solid #C0B8B0; border-top: none; background: transparent;
-  }
-  .map-tree li:last-child::after {
-    content: ""; position: absolute; left: -50px; bottom: calc(50% - 1px);
-    width: 50px; height: 1px; background: #C0B8B0;
-  }
-  .map-tree li:only-child::before, .map-tree li:only-child::after { display: none; }
-  .map-tree li:only-child { padding-left: 50px; }
-  .map-tree li:only-child .map-node::before {
-    content: ""; position: absolute; left: -50px; top: 50%;
-    width: 50px; height: 1px; background: #C0B8B0;
-  }
-
-  .map-node {
-    background: #fff; padding: 14px 18px; border-radius: 14px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-    font-size: 15px; font-weight: 600; color: #3D3A36;
-    min-width: 140px; max-width: 220px;
-    text-align: center; position: relative;
-    border: 1px solid rgba(0,0,0,0.05); word-break: break-word;
-  }
+  /* Цвета карточек */
+  .map-node.level-0 { background: #2b2b2b; color: #fff; font-weight: 700; font-size: 16px; border: none; }
+  .map-node.level-1 { background: #9FB29A; color: #fff; border: none; } 
+  .map-node.level-2 { background: #E2BDB9; color: #3D3A36; } 
+  .map-node.level-3 { background: #A1B8C8; color: #fff; } 
+  .map-node.level-4 { background: #E5D6BC; color: #3D3A36; } 
+  .map-node.level-5 { background: #C5BEDB; color: #fff; } 
   
-  .map-node.level-0 { background: #2b2b2b; color: #fff; font-weight: 700; font-size: 18px; border: none; }
-  .map-node.level-1 { background: #A8B5A2; color: #fff; border: none; }
-  .map-node.level-2 { background: #D4B5B0; color: #3D3A36; }
-  .map-node.level-3 { background: #A2B5C4; color: #fff; }
-  .map-node.level-4 { background: #D9C7A7; color: #3D3A36; }
-  .map-node.level-5 { background: #B8B0D4; color: #fff; }
+  .map-node .icon { margin-right: 6px; font-size: 16px; }
 
+  /* Кнопка бэкапа */
   .backup-row { display: flex; gap: 10px; margin-top: 40px; padding: 0 10px; }
   .backup-btn { flex: 1; background: var(--card); border: 1px dashed var(--text-soft); 
     color: var(--text-soft); padding: 10px; border-radius: 12px; font-size: 13px; font-family: inherit; cursor: pointer; }
@@ -228,8 +200,9 @@
     </div>
   </div>
   <div class="map-scroll" id="map-scroll">
-    <div id="map-transform">
-      <div id="map-content"></div>
+    <div id="map-canvas">
+      <svg id="map-svg" width="100%" height="100%" style="position:absolute; top:0; left:0; pointer-events:none; z-index:1;"></svg>
+      <div id="map-nodes" style="position:absolute; top:0; left:0; width:100%; height:100%; z-index:2;"></div>
     </div>
   </div>
 </div>
@@ -407,55 +380,181 @@ function formatDate(d){ if(!d) return ''; const [y,m,day]=d.split('-'); return `
 function isOverdue(t){ if(!t.deadline||t.done) return false; return t.deadline < new Date().toISOString().slice(0,10); }
 function priorityLabel(p){return {high:'Высокий',mid:'Средний',low:'Низкий'}[p]||'';}
 
-/* ---------- Map View ---------- */
+/* ==========================================
+   НОВАЯ КАРТА (SVG-ДЕРЕВО)
+   ========================================== */
 let mapScale = 1;
+let panX = 0, panY = 0;
+let isDragging = false;
+let startX, startY;
+const NODE_W = 160;
+const NODE_H = 50;
+const GAP_X = 80;
+const GAP_Y = 20;
 
 function openMap() {
   const p = state.projects.find(x=>x.id===currentProjectId);
   if(!p) return;
-  
-  function buildTree(node, level) {
-    let cls = `level-${Math.min(level, 5)}`;
-    let html = `<div class="map-node ${cls}">${esc(node.name)}</div>`;
-    
-    if(node.children && node.children.length > 0) {
-      html += `<ul>`;
-      for(const c of node.children) {
-        html += `<li>${buildTree(c, level + 1)}</li>`;
-      }
-      html += `</ul>`;
-    }
-    return html;
-  }
-  
-  const treeHtml = `<div class="map-tree"><li style="padding-left:0;">${buildTree(p, 0)}</li></div>`;
-  document.getElementById('map-content').innerHTML = treeHtml;
+
   document.getElementById('map-container').classList.add('show');
-  resetMap();
+  
+  // Небольшая задержка, чтобы контейнер успел отрисоваться (получить размеры)
+  setTimeout(() => {
+    renderMapTree(p);
+    resetMap();
+  }, 50);
+}
+
+function renderMapTree(project) {
+  const svg = document.getElementById('map-svg');
+  const nodesDiv = document.getElementById('map-nodes');
+  svg.innerHTML = '';
+  nodesDiv.innerHTML = '';
+
+  let maxX = 0, maxY = 0;
+
+  // Рекурсивный расчет позиций
+  function calcPos(node, x, y, level) {
+    const children = node.children || [];
+    let totalH = 0;
+    
+    if (children.length > 0) {
+      let startY = y;
+      for (let i = 0; i < children.length; i++) {
+        const childH = calcPos(children[i], x + NODE_W + GAP_X, startY, level + 1);
+        startY += childH + GAP_Y;
+      }
+      totalH = startY - y - GAP_Y;
+      node.y = y + totalH / 2;
+    } else {
+      node.y = y + NODE_H / 2;
+      totalH = NODE_H;
+    }
+    node.x = x;
+    node.level = level;
+    
+    maxX = Math.max(maxX, x + NODE_W);
+    maxY = Math.max(maxY, node.y + NODE_H / 2);
+    return totalH;
+  }
+
+  calcPos(project, 40, 40, 0);
+
+  // Устанавливаем размер холста
+  const canvas = document.getElementById('map-canvas');
+  canvas.style.width = (maxX + 60) + 'px';
+  canvas.style.height = (maxY + 60) + 'px';
+
+  // Рисуем связи и узлы
+  function drawNode(node) {
+    // Рисуем детей и связи к ним
+    if (node.children && node.children.length > 0) {
+      node.children.forEach(child => {
+        const sx = node.x + NODE_W;
+        const sy = node.y;
+        const ex = child.x;
+        const ey = child.y;
+        const midX = sx + (ex - sx) / 2;
+        
+        // Красивая линия: от родителя вправо, вертикально, затем вправо к ребенку
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", `M ${sx} ${sy} L ${midX} ${sy} L ${midX} ${ey} L ${ex} ${ey}`);
+        path.setAttribute("fill", "none");
+        path.setAttribute("stroke", "#D1CAC1");
+        path.setAttribute("stroke-width", "2");
+        svg.appendChild(path);
+        
+        drawNode(child);
+      });
+    }
+
+    // Создаем DOM-элемент карточки
+    const div = document.createElement('div');
+    div.className = `map-node level-${Math.min(node.level, 5)}`;
+    div.style.left = node.x + 'px';
+    div.style.top = (node.y - NODE_H / 2) + 'px';
+    div.style.width = NODE_W + 'px';
+    div.style.minHeight = NODE_H + 'px';
+    
+    let icon = '';
+    if(node.level === 0) icon = '🎯';
+    else if(node.level === 1) icon = '📁';
+    else if(node.level === 2) icon = '⚙️';
+    
+    div.innerHTML = `<span class="icon">${icon}</span> ${esc(node.name)}`;
+    nodesDiv.appendChild(div);
+  }
+
+  drawNode(project);
+}
+
+// Управление масштабом и панорамированием
+function updateMapTransform() {
+  const canvas = document.getElementById('map-canvas');
+  canvas.style.transform = `translate(${panX}px, ${panY}px) scale(${mapScale})`;
 }
 
 function zoomMap(delta) {
   mapScale += delta;
-  if(mapScale < 0.4) mapScale = 0.4;
+  if(mapScale < 0.3) mapScale = 0.3;
   if(mapScale > 2.5) mapScale = 2.5;
   updateMapTransform();
 }
 
 function resetMap() {
   mapScale = 1;
+  const scrollArea = document.getElementById('map-scroll');
+  // Центрируем по вертикали
+  const canvas = document.getElementById('map-canvas');
+  const canvasH = parseInt(canvas.style.height) || 0;
+  const viewH = scrollArea.clientHeight;
+  panY = Math.max(20, (viewH - canvasH) / 2);
+  panX = 20;
   updateMapTransform();
-  const scroll = document.getElementById('map-scroll');
-  scroll.scrollLeft = 0;
-  scroll.scrollTop = 100;
-}
-
-function updateMapTransform() {
-  document.getElementById('map-transform').style.transform = `scale(${mapScale})`;
 }
 
 function closeMap() {
   document.getElementById('map-container').classList.remove('show');
 }
+
+// Перетаскивание (Pan) для карты
+document.getElementById('map-scroll').addEventListener('touchstart', e => {
+  if(e.touches.length === 1) {
+    isDragging = true;
+    startX = e.touches[0].clientX - panX;
+    startY = e.touches[0].clientY - panY;
+  }
+}, {passive: false});
+
+document.getElementById('map-scroll').addEventListener('touchmove', e => {
+  if(isDragging && e.touches.length === 1) {
+    panX = e.touches[0].clientX - startX;
+    panY = e.touches[0].clientY - startY;
+    updateMapTransform();
+    e.preventDefault();
+  }
+}, {passive: false});
+
+document.getElementById('map-scroll').addEventListener('touchend', () => {
+  isDragging = false;
+});
+
+// Поддержка мыши (для теста на ПК)
+document.getElementById('map-scroll').addEventListener('mousedown', e => {
+  isDragging = true;
+  startX = e.clientX - panX;
+  startY = e.clientY - panY;
+});
+document.getElementById('map-scroll').addEventListener('mousemove', e => {
+  if(isDragging) {
+    panX = e.clientX - startX;
+    panY = e.clientY - startY;
+    updateMapTransform();
+  }
+});
+document.getElementById('map-scroll').addEventListener('mouseup', () => { isDragging = false; });
+document.getElementById('map-scroll').addEventListener('mouseleave', () => { isDragging = false; });
+
 
 /* ---------- Project CRUD ---------- */
 function openProjectForm(id){
@@ -634,14 +733,30 @@ function toggleNote(id){
   render();
 }
 
-/* ---------- Backup ---------- */
+/* ---------- Backup (ИСПРАВЛЕНО ДЛЯ IPHONE) ---------- */
 function exportData() {
-  const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state));
-  const dlAnchorElem = document.createElement('a');
-  dlAnchorElem.setAttribute("href", dataStr);
-  dlAnchorElem.setAttribute("download", "tiho_backup_" + new Date().toISOString().slice(0,10) + ".json");
-  dlAnchorElem.click();
+  const dataStr = JSON.stringify(state, null, 2);
+  const fileName = "tiho_backup_" + new Date().toISOString().slice(0,10) + ".json";
+  const file = new File([dataStr], fileName, {type: 'application/json'});
+
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    // На iPhone вызываем нативное меню "Поделиться"
+    navigator.share({
+      files: [file],
+      title: 'Резервная копия Тихо',
+      text: 'Сохраните файл в Файлы или отправьте себе.'
+    }).catch(err => console.log('Ошибка шаринга:', err));
+  } else {
+    // Fallback для других устройств
+    const url = URL.createObjectURL(file);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
 }
+
 function importData(event) {
   const file = event.target.files[0];
   if (!file) return;
